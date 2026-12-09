@@ -1,7 +1,11 @@
-# Builds the image of each pull request and pushes it as
-# ghcr.io/eventide-oss/vesper-demo:pr-<number>-<head commit>, the image of
-# the PreviewSource of this repository. Vesper deploys it once this workflow
-# succeeds on the head commit.
+# Builds the two images of each pull request, web and api, and pushes them as
+# ghcr.io/eventide-oss/vesper-demo:<component>-pr-<number>-<head commit>, the
+# image templates of the PreviewSource of this repository. Vesper deploys the
+# stack once this workflow succeeds on the head commit: both images move to
+# a new commit together. postgres is a fixed image, not built here.
+#
+# Both images are tags of one package, so that they share its visibility: a
+# new package on ghcr.io starts private, and the cluster could not pull it.
 #
 # A pull request from a fork gets a read-only token: the image is built but
 # not pushed, so the run still succeeds. A maintainer reads the code, pushes
@@ -16,6 +20,9 @@ permissions:
 
 jobs:
   image:
+    strategy:
+      matrix:
+        component: [web, api]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -35,9 +42,9 @@ jobs:
       # merge commit GitHub builds for pull requests.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
+          context: ${{ matrix.component }}
           push: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
-          tags: ghcr.io/eventide-oss/vesper-demo:pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          tags: ghcr.io/eventide-oss/vesper-demo:${{ matrix.component }}-pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
           build-args: |
             PR_NUMBER=${{ github.event.pull_request.number }}
             COMMIT_SHA=${{ github.event.pull_request.head.sha }}

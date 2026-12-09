@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vesper demo · PR #PR_NUMBER</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      font-family: system-ui, sans-serif; color: #fff4d6; text-align: center;
+      background: radial-gradient(ellipse 90% 70% at 50% 0%, #4a2670, #101026 70%);
+    }
+    .star { font-size: 4rem; color: #ffe29a; text-shadow: 0 0 2rem #ffe29a80; }
+    h1 { margin: .5rem 0; font-size: 2.5rem; }
+    p { color: #cfc7b8; margin: .25rem 0; }
+    code { color: #ffe29a; }
+    a { color: #ffe29a; }
+    .stack { margin: 1.5rem auto; display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+    .box { border: 1px solid #ffe29a55; border-radius: .75rem; padding: .75rem 1rem; min-width: 9rem; background: #ffffff0a; }
+    .box b { display: block; color: #ffe29a; margin-bottom: .25rem; }
+    .arrow { align-self: center; color: #ffe29a; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="star">✦</div>
+    <h1>Preview of pull request #PR_NUMBER</h1>
+    <p>Commit <code>COMMIT_SHA</code></p>
+    <div class="stack" aria-label="The components of this preview">
+      <div class="box"><b>web</b><span>this page</span></div>
+      <div class="arrow">→</div>
+      <div class="box"><b>api</b><span id="api">…</span></div>
+      <div class="arrow">→</div>
+      <div class="box"><b>postgres</b><span id="db">…</span></div>
+    </div>
+    <p>An ephemeral environment, created by <a href="https://github.com/eventide-oss/vesper">Vesper</a>.</p>
+    <p>It goes away when the pull request closes, or when its time to live ends.</p>
+  </main>
+  <script>
+    fetch("/api/status").then(r => r.json()).then(s => {
+      document.getElementById("api").textContent = "commit " + s.commit.slice(0, 7);
+      document.getElementById("db").textContent = s.error
+        ? s.error
+        : s.database + " · " + s.visits + (s.visits === 1 ? " visit" : " visits");
+    }).catch(() => {
+      document.getElementById("api").textContent = "not reachable";
+      document.getElementById("db").textContent = "–";
+    });
+  </script>
+</body>
+</html>
